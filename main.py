@@ -18,7 +18,17 @@ def main():
         return 1
     out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out, exist_ok=True)
-    shutil.copyfile(src, os.path.join(out, "entry.png"))
+    dst = os.path.join(out, "entry.png")
+    shutil.copyfile(src, dst)
+    with open(src, "rb") as f:
+        want = f.read()
+    with open(dst, "rb") as f:
+        got = f.read()
+    if got != want:
+        print("entry.png copy mismatch: wrote %d bytes, expected %d"
+              % (len(got), len(want)), file=sys.stderr)
+        return 1
+    print("wrote %s (%d bytes)" % (dst, len(got)))
     return 0
 
 
